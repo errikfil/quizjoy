@@ -1,27 +1,104 @@
-# Thesis Live Quiz
+# Quizjoy! — Live Quiz Application
 
-Αρχικό full-stack demo για πτυχιακή: ASP.NET Core 8, SignalR, EF Core/Pomelo, MySQL 8.4, React/TypeScript, Tailwind CSS και Axios.
+Μια ολοκληρωμένη ροή live quiz για την τάξη, το πανεπιστήμιο και την παρέα. Full-stack project πτυχιακής με πρωτότυπη οπτική ταυτότητα, εμπνευσμένο από τη φιλοσοφία learning-through-play του Kahoot.
 
-## Εκκίνηση
+![Quizjoy αρχική σελίδα](docs/screenshots/home.png)
 
-Χρειάζεσαι .NET SDK 8, Node.js 22.12+ (προτείνεται 24 LTS), MySQL 8.4 και Git. Στο Mac με 8 GB RAM μπορείς να τρέξεις MySQL απευθείας, χωρίς Docker Desktop. Η εφαρμογή περιμένει database `thesis`. Όρισε `ConnectionStrings__Quiz` στο shell του backend για δικό σου χρήστη/κωδικό· μην αποθηκεύεις credentials στο Git.
+## Τι μπορείς να κάνεις
 
-Στο cloud, από `/workspace/thesis`, εκτέλεσε `source scripts/cloud-env.sh` και `bash scripts/start-db.sh`. Η βάση του cloud είναι αποκλειστικά για development, με root χωρίς password και port δεσμευμένο στο loopback.
+- Αρχική σελίδα και responsive οθόνες για desktop και κινητό.
+- Αναζήτηση, κατηγορίες και προεπισκόπηση στη βιβλιοθήκη, με τρία έτοιμα quiz.
+- Δημιουργία quiz με 1–30 ερωτήσεις, τέσσερις επιλογές, μία σωστή απάντηση και χρόνο 5–120 δευτερολέπτων.
+- Αυτόματη διατήρηση πρόχειρου στον browser και αποθήκευση quiz στη MySQL.
+- Επεξεργασία/διαγραφή δικών σου quiz και δημιουργία αντιγράφου άλλου quiz.
+- Live session με εξαψήφιο PIN, σύνδεσμο πρόσκλησης και έως 100 παίκτες.
+- Lobby, πολλαπλοί γύροι, χρονόμετρο server, κατανομή απαντήσεων, κατάταξη και βάθρο.
+- 500–1.000 πόντοι ανά σωστή απάντηση, ανάλογα με την ταχύτητα.
+- Επανασύνδεση μετά από προσωρινή διακοπή ή refresh του ίδιου tab, με διατήρηση σκορ και απάντησης.
+- Αποθήκευση τελικών αποτελεσμάτων στη MySQL.
+
+## Στοίβα
+
+| Επίπεδο | Τεχνολογίες |
+| --- | --- |
+| Frontend | React 19, TypeScript, Vite, Tailwind CSS 4, CSS, Axios |
+| Real-time | ASP.NET Core SignalR και @microsoft/signalr |
+| Backend | .NET 8 / ASP.NET Core, Entity Framework Core 8 |
+| Database | MySQL 8.4, Pomelo.EntityFrameworkCore.MySql |
+| Validation | TypeScript/build, Oxlint, API/SignalR integration tests, Playwright browser checks |
+
+## Εκκίνηση στο Mac
+
+Απαιτούνται .NET SDK **8.0.419 ή νεότερο της σειράς 8.0.4xx**, Node **24 LTS** και MySQL **8.4**. Για Intel Mac κατέβασε το .NET SDK macOS **x64**. Το SDK 10 μπορεί να παραμείνει εγκατεστημένο δίπλα στο 8. Το project επιλέγει την έκδοση μέσω `global.json`.
+
+### 1. Βάση
+
+Αν έχεις ήδη ρυθμίσει τη MySQL της πτυχιακής στη θύρα **3307**, κράτησέ την και χρησιμοποίησε τον ίδιο χρήστη `thesis_app`, την ίδια βάση και τον ίδιο κωδικό. Δεν χρειάζεται νέα αρχικοποίηση ή διαγραφή δεδομένων.
+
+Για να ξεκινήσεις τη συγκεκριμένη εγκατάσταση που δημιουργήθηκε στον φάκελο `~/thesis-mysql-data`:
 
 ```sh
+/usr/local/opt/mysql@8.4/bin/mysqld \
+  --no-defaults \
+  --basedir=/usr/local/opt/mysql@8.4 \
+  --datadir="$HOME/thesis-mysql-data" \
+  --port=3307 \
+  --bind-address=127.0.0.1 \
+  --socket="$HOME/thesis-mysql-data/mysql.sock" \
+  --pid-file="$HOME/thesis-mysql-data/mysql.pid" \
+  --mysqlx=OFF
+```
+
+Άφησε αυτό το terminal ανοιχτό. Αν η MySQL λειτουργεί ήδη, μην ξεκινήσεις δεύτερο server.
+
+Για καινούργια εγκατάσταση με άλλη MySQL, δημιούργησε τη βάση `thesis` και δώσε στον χρήστη της εφαρμογής δικαιώματα σε `thesis.*`. Η θύρα πρέπει να συμφωνεί με το connection string του backend.
+
+### 2. Backend — δεύτερο terminal
+
+```sh
+cd "/Users/errikfilias/Desktop/πτυχιακή/thesis-main"
+export ConnectionStrings__Quiz='Server=127.0.0.1;Port=3307;Database=thesis;User=thesis_app;Password=YOUR_APP_PASSWORD'
 dotnet restore backend
 dotnet run --project backend --no-launch-profile --urls http://localhost:5080
 ```
 
-Σε δεύτερο terminal:
+Αντικατάστησε `YOUR_APP_PASSWORD` με τον πραγματικό κωδικό του `thesis_app`. Μην γράφεις credentials σε αρχεία του repository. Το connection string χρειάζεται ξανά σε κάθε νέο shell, αν δεν έχει οριστεί με άλλον ασφαλή τρόπο.
+
+Ο backend προσθέτει αυτόματα τον πίνακα `Quizzes`. Τα αποτελέσματα του προηγούμενου demo στον πίνακα `Results` διατηρούνται. Για μελλοντικές αλλαγές schema πέρα από αυτό το αρχικό additive bootstrap, χρησιμοποίησε EF migrations.
+
+### 3. Frontend — τρίτο terminal
 
 ```sh
-cd frontend
+cd "/Users/errikfilias/Desktop/πτυχιακή/thesis-main/frontend"
 npm ci
 npm run dev -- --host 127.0.0.1
 ```
 
-Άνοιξε το frontend τοπικά, δημιούργησε demo quiz ως host και μπες από δεύτερο browser/tab με το PIN και όνομα. Ξεκίνα την ερώτηση και ολοκλήρωσε το παιχνίδι για αποθήκευση αποτελεσμάτων.
+Άνοιξε **http://localhost:5173**. Το API λειτουργεί στη θύρα 5080 και οι κλήσεις HTTP/WebSocket περνούν από το proxy του Vite.
+
+### 4. Πρώτο παιχνίδι
+
+1. Άνοιξε «Ανακάλυψε» και επίλεξε «Παίξε live», ή δημιούργησε ένα quiz στο «Δημιούργησε».
+2. Άνοιξε δεύτερο tab στο frontend, επίλεξε «Μπες με PIN» και δώσε PIN και όνομα.
+3. Από τον host, πάτησε «Ξεκίνα το παιχνίδι».
+4. Οι παίκτες απαντούν. Η ερώτηση κλείνει όταν απαντήσουν όλοι οι συνδεδεμένοι παίκτες ή λήξει ο χρόνος. Ο host μπορεί επίσης να εμφανίσει αποτελέσματα νωρίτερα.
+5. Ο host προχωρά στην επόμενη ερώτηση. Μετά την τελευταία, επίλεξε «Δες το βάθρο» για αποθήκευση αποτελεσμάτων.
+6. Ο host μπορεί να ολοκληρώσει νωρίτερα ένα ενεργό παιχνίδι από την επιλογή «Ολοκλήρωση».
+
+Η λειτουργία σε κινητό ελέγχθηκε σε browser emulation. Για συμμετοχή από άλλο φυσικό μηχάνημα χρειάζεται κοινή προσβάσιμη διεύθυνση/deployment· ένας σύνδεσμος `localhost` αφορά μόνο το μηχάνημα που τον ανοίγει. Το clipboard λειτουργεί σε localhost ή HTTPS.
+
+## Cloud environment
+
+Χρησιμοποίησε το υπάρχον checkout `/workspace/thesis` χωρίς νέο Git worktree. Σε κάθε shell:
+
+```sh
+cd /workspace/thesis
+source scripts/cloud-env.sh
+bash scripts/start-db.sh
+dotnet run --project backend --no-launch-profile --urls http://localhost:5080
+```
+
+Σε δεύτερο shell, κάνε πάλι source το `scripts/cloud-env.sh` και τρέξε το frontend. Η cloud database είναι development-only, στη θύρα 3306. Οι διεργασίες πρέπει να επανεκκινούν μετά από restoration.
 
 ## Έλεγχοι
 
@@ -29,13 +106,51 @@ npm run dev -- --host 127.0.0.1
 dotnet build backend
 cd frontend
 npm run build
-node smoke.mjs
+npm run lint
+npm run test:smoke
 ```
 
-Το smoke test χρειάζεται backend και MySQL σε λειτουργία. Ελέγχει δύο SignalR clients, PIN join, host authorization, live ερώτηση, σκορ, απόρριψη διπλής απάντησης και ολοκλήρωση. Τα αποτελέσματα αποθηκεύονται στον πίνακα `Results`.
+Το `test:smoke` χρειάζεται backend και MySQL ενεργά. Ελέγχει πραγματικές κλήσεις API και SignalR: validation, δικαιώματα επεξεργασίας και host, μοναδικά ονόματα, πολλαπλές ερωτήσεις, κρυφή σωστή απάντηση κατά τη διάρκεια του γύρου, απόρριψη διπλών/καθυστερημένων απαντήσεων, resume, timeout και τελική αποθήκευση. Δημιουργεί προσωρινό quiz και το διαγράφει μετά τον έλεγχο. Οι ολοκληρωμένες δοκιμαστικές συμμετοχές αποθηκεύονται στον `Results`.
 
-## Τρέχον εύρος
+Browser checks, με backend και frontend ενεργά:
 
-Μία demo ερώτηση, in-memory sessions και αποθήκευση τελικών αποτελεσμάτων. Οι sessions χάνονται με restart του backend. Δεν υπάρχουν ακόμη λογαριασμοί, quiz editor, χρονόμετρο, reconnect/resume, cleanup sessions ή production deployment. Το host token είναι προσωρινό δικαίωμα ελέγχου της session. Το `EnsureCreated` χρησιμοποιείται μόνο για το αρχικό demo· πριν την εξέλιξη του schema χρειάζονται EF migrations.
+```sh
+cd frontend
+npx playwright install chromium
+npm run test:browser
+```
 
-Επόμενα βήματα: μοντέλο quiz/ερωτήσεων και editor, πολλαπλοί γύροι και timer, διαχείριση αποσύνδεσης, authentication και ολοκληρωμένα tests/UI UX.
+Αν υπάρχει ήδη Chromium, μπορείς να ορίσεις `BROWSER_EXECUTABLE` στη διαδρομή του αντί για download. Ο έλεγχος καλύπτει desktop/mobile viewport, αναζήτηση, προεπισκόπηση, editor, host/player, refresh/resume, timer, βάθρο και διαγραφή quiz. Αποθηκεύει screenshots στον αγνοημένο φάκελο `frontend/test-results/`.
+
+Έλεγχος σύνδεσης:
+
+```sh
+curl http://localhost:5080/api/health
+```
+
+Αναμενόμενο: `{"database":true}`.
+
+## Αρχιτεκτονική
+
+```mermaid
+flowchart LR
+    H[Host browser] -->|REST: quiz και session| API[ASP.NET Core API]
+    P[Player browser] <-->|SignalR: ερωτήσεις και απαντήσεις| HUB[QuizHub]
+    H <-->|SignalR: έλεγχος γύρων| HUB
+    HUB --> GAME[GameStore και server clock]
+    API --> EF[EF Core / Pomelo]
+    GAME -->|τελικά αποτελέσματα| EF
+    EF --> DB[(MySQL)]
+```
+
+- **Quizzes / Results:** αποθηκεύονται στη MySQL.
+- **Ενεργά παιχνίδια:** στη μνήμη του server, προστατευμένα ανά session με semaphore. Έχουν διάρκεια ζωής έως 6 ώρες αδράνειας και χάνονται όταν επανεκκινήσει το backend.
+- **Σκορ / χρονόμετρο / σωστές απαντήσεις:** υπολογίζονται και ελέγχονται στον server.
+- **Δικαιώματα host:** προσωρινό τυχαίο token ανά παιχνίδι, που κρατάει το tab στο `sessionStorage`.
+- **Επεξεργασία quiz:** owner token στο `localStorage` του browser δημιουργίας. Άλλος browser μπορεί να παίξει ή να αντιγράψει το quiz, αλλά όχι να το τροποποιήσει. Η διαγραφή browser storage αφαιρεί αυτή την πρόσβαση· δεν υπάρχει ακόμη ανάκτηση μέσω λογαριασμού.
+
+## Τρέχον εύρος και επόμενη εξέλιξη
+
+Η εφαρμογή έχει πλήρη τοπική ροή δημιουργίας και live παιχνιδιού. Η βιβλιοθήκη είναι κοινόχρηστη, τα quiz δεν είναι ιδιωτικά. Δεν υπάρχουν ακόμη λογαριασμοί, πολυδιακομιστική υποδομή, εικόνες στις ερωτήσεις, εισαγωγή αρχείων ή production deployment. Η επανασύνδεση προϋποθέτει ότι ο ίδιος server παραμένει ενεργός και το ίδιο tab διατηρεί το token.
+
+Για επόμενο στάδιο της πτυχιακής: authentication και ownership ανά χρήστη, EF migrations, προσωπικά reports, προσβάσιμη ανάπτυξη μέσω HTTPS, Redis/backplane για πολλαπλούς servers και δοκιμές φόρτου.
