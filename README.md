@@ -160,6 +160,7 @@ flowchart LR
 Η ελληνική τεκμηρίωση περιλαμβάνει 44 σελίδες, 18 κεφάλαια και 81 υποενότητες: backend, πραγματικό MySQL schema, SignalR, frontend, αρχεία ανά οθόνη, εγκατάσταση, troubleshooting και tests.
 
 - [Άνοιγμα PDF](docs/documentation/Quizjoy-Documentation.pdf)
+- [Επεξεργάσιμο DOCX για Apple Pages](docs/documentation/Quizjoy-Documentation.docx)
 - [Επεξεργάσιμο κείμενο](docs/documentation/Quizjoy-Documentation.md)
 - [Οδηγίες αναδημιουργίας](docs/documentation/README.md)
 
