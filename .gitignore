@@ -6,3 +6,5 @@
 .DS_Store
 **/test-results/
 **/playwright-report/
+
+docs/documentation/Quizjoy-Documentation.html

@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="el">
+<head>
+<meta charset="utf-8">
+<title>$title$ — Τεχνική τεκμηρίωση</title>
+<style>
+@page { size: A4; margin: 19mm 17mm 20mm; }
+* { box-sizing: border-box; }
+body { margin: 0; font-family: 'DejaVu Sans', Arial, sans-serif; color: #292139; font-size: 9.5pt; line-height: 1.65; }
+a { color: #6630a9; text-decoration: none; overflow-wrap: anywhere; }
+p { margin: 0 0 11px; text-align: left; orphans: 3; widows: 3; }
+.cover { min-height: 245mm; break-after: page; display: flex; flex-direction: column; padding: 35mm 10mm 8mm; position: relative; }
+.cover-mark { font-size: 15pt; font-weight: bold; color: #7030b9; letter-spacing: 1px; }
+.cover h1 { font-size: 53pt; line-height: 1.05; letter-spacing: -2px; color: #53218d; margin: 19mm 0 8mm; }
+.cover h2 { font-size: 21pt; line-height: 1.4; margin: 0 0 8mm; max-width: 135mm; font-weight: 600; }
+.cover .line { width: 48mm; height: 4mm; background: #cdea78; margin: 7mm 0; }
+.cover .summary { color: #7b678c; font-size: 11pt; max-width: 138mm; line-height: 1.9; }
+.cover-meta { margin-top: auto; padding-top: 15mm; border-top: 1px solid #e5deed; font-size: 9pt; color: #816b96; }
+.cover-meta strong { color: #4e365d; }
+#TOC { break-after: page; }
+#TOC>h1 { font-size: 24pt; color: #5d269b; margin-top: 0; }
+#TOC ul { list-style: none; padding-left: 0; margin: 0; }
+#TOC>ul>li { padding: 4px 0 6px; font-size: 10pt; font-weight: 700; }
+#TOC ul ul { padding-left: 15px; margin-top: 3px; }
+#TOC ul ul li { font-weight: 400; font-size: 8.5pt; line-height: 1.55; padding: 1px 0; }
+#TOC li { break-inside: avoid; }
+.content h1 { break-before: page; border-top: 4px solid #d2ee7b; padding-top: 14px; font-size: 24pt; color: #53218d; font-weight: 750; line-height: 1.3; margin: 0 0 22px; }
+.content h2 { font-size: 13pt; line-height: 1.45; margin: 23px 0 10px; color: #623898; break-after: avoid; }
+.content h3 { font-size: 11pt; line-height: 1.4; color: #6b4887; margin: 20px 0 10px; break-after: avoid; }
+.header-section-number { color: #9d85b7; margin-right: 5px; }
+strong { font-weight: 700; }
+code { font-family: 'DejaVu Sans Mono', monospace; font-size: 8.1pt; background: #f4effa; color: #5f3585; padding: 1px 3px; border-radius: 3px; overflow-wrap: anywhere; }
+pre { background: #f5f1fa; border-left: 3px solid #9366c7; padding: 11px 13px; margin: 14px 0; white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.55; break-inside: avoid; }
+pre code { background: transparent; padding: 0; color: #483457; font-size: 8pt; }
+table { width: 100%; border-collapse: collapse; margin: 13px 0 20px; font-size: 8.3pt; table-layout: fixed; }
+thead { display: table-header-group; }
+tr { break-inside: avoid; }
+th { background: #eae0f6; color: #5c3581; text-align: left; font-weight: 700; padding: 9px; border: 1px solid #d8c9e8; }
+td { padding: 8px 9px; border: 1px solid #e5ddee; vertical-align: top; overflow-wrap: anywhere; }
+tbody tr:nth-child(even) { background: #fbf9fe; }
+td code { font-size: 7.5pt; background: transparent; padding: 0; }
+figure { margin: 20px auto; text-align: center; break-inside: avoid; }
+figure img { max-width: 100%; max-height: 185mm; object-fit: contain; border: 1px solid #e4d9ef; }
+figcaption { font-size: 8pt; color: #8c749e; line-height: 1.5; margin: 8px 0; }
+li { margin-bottom: 7px; }
+ul,ol { padding-left: 23px; }
+li p { margin-bottom: 6px; }
+blockquote { border-left: 4px solid #cbe784; background: #f7faee; margin: 14px 0; padding: 12px 15px; }
+@media screen { body { max-width: 790px; margin: auto; padding: 32px; } .content h1 { margin-top: 60px; } }
+</style>
+</head>
+<body>
+<section class="cover">
+<div class="cover-mark">FULL-STACK THESIS PROJECT</div>
+<h1>$title$</h1>
+<h2>$subtitle$</h2>
+<div class="line"></div>
+<p class="summary">Από το ASP.NET Core και τη MySQL μέχρι τις οθόνες React και το ζωντανό παιχνίδι με SignalR. Αρχιτεκτονική, ροές δεδομένων και αναλυτικός οδηγός αρχείων ανά σελίδα.</p>
+<div class="cover-meta"><p><strong>Repository:</strong> errikfil/thesis<br><strong>Έκδοση κώδικα:</strong> fd5fe90<br><strong>Ημερομηνία τεκμηρίωσης:</strong> $date$<br><strong>Στοίβα:</strong> .NET 8 · MySQL 8.4 · React · TypeScript · SignalR</p></div>
+</section>
+<nav id="TOC" role="doc-toc"><h1>Περιεχόμενα</h1>$toc$</nav>
+<main class="content">$body$</main>
+</body>
+</html>

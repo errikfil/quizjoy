@@ -154,3 +154,13 @@ flowchart LR
 Η εφαρμογή έχει πλήρη τοπική ροή δημιουργίας και live παιχνιδιού. Η βιβλιοθήκη είναι κοινόχρηστη, τα quiz δεν είναι ιδιωτικά. Δεν υπάρχουν ακόμη λογαριασμοί, πολυδιακομιστική υποδομή, εικόνες στις ερωτήσεις, εισαγωγή αρχείων ή production deployment. Η επανασύνδεση προϋποθέτει ότι ο ίδιος server παραμένει ενεργός και το ίδιο tab διατηρεί το token.
 
 Για επόμενο στάδιο της πτυχιακής: authentication και ownership ανά χρήστη, EF migrations, προσωπικά reports, προσβάσιμη ανάπτυξη μέσω HTTPS, Redis/backplane για πολλαπλούς servers και δοκιμές φόρτου.
+
+## Αναλυτική τεχνική τεκμηρίωση
+
+Η ελληνική τεκμηρίωση περιλαμβάνει 44 σελίδες, 18 κεφάλαια και 81 υποενότητες: backend, πραγματικό MySQL schema, SignalR, frontend, αρχεία ανά οθόνη, εγκατάσταση, troubleshooting και tests.
+
+- [Άνοιγμα PDF](docs/documentation/Quizjoy-Documentation.pdf)
+- [Επεξεργάσιμο κείμενο](docs/documentation/Quizjoy-Documentation.md)
+- [Οδηγίες αναδημιουργίας](docs/documentation/README.md)
+
+Το PDF τεκμηριώνει την application έκδοση `fd5fe90` και διαχωρίζει τις υλοποιημένες λειτουργίες από τα επόμενα βήματα.
