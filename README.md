@@ -56,7 +56,7 @@
 ### 2. Backend — δεύτερο terminal
 
 ```sh
-cd "/Users/errikfilias/Desktop/πτυχιακή/thesis-main"
+cd /path/to/quizjoy
 export ConnectionStrings__Quiz='Server=127.0.0.1;Port=3307;Database=thesis;User=thesis_app;Password=YOUR_APP_PASSWORD'
 dotnet restore backend
 dotnet run --project backend --no-launch-profile --urls http://localhost:5080
@@ -64,12 +64,14 @@ dotnet run --project backend --no-launch-profile --urls http://localhost:5080
 
 Αντικατάστησε `YOUR_APP_PASSWORD` με τον πραγματικό κωδικό του `thesis_app`. Μην γράφεις credentials σε αρχεία του repository. Το connection string χρειάζεται ξανά σε κάθε νέο shell, αν δεν έχει οριστεί με άλλον ασφαλή τρόπο.
 
+Το backend απαιτεί ρητό connection string και δεν κάνει πλέον αυτόματη σύνδεση ως root.
+
 Ο backend προσθέτει αυτόματα τον πίνακα `Quizzes`. Τα αποτελέσματα του προηγούμενου demo στον πίνακα `Results` διατηρούνται. Για μελλοντικές αλλαγές schema πέρα από αυτό το αρχικό additive bootstrap, χρησιμοποίησε EF migrations.
 
 ### 3. Frontend — τρίτο terminal
 
 ```sh
-cd "/Users/errikfilias/Desktop/πτυχιακή/thesis-main/frontend"
+cd /path/to/quizjoy/frontend
 npm ci
 npm run dev -- --host 127.0.0.1
 ```
@@ -89,16 +91,25 @@ npm run dev -- --host 127.0.0.1
 
 ## Cloud environment
 
-Χρησιμοποίησε το υπάρχον checkout `/workspace/thesis` χωρίς νέο Git worktree. Σε κάθε shell:
+Από το root του repository, για τοπικό development με Docker:
 
-```sh
-cd /workspace/thesis
+1. Αν υπάρχει το παλιό container `thesis-mysql`, σταμάτησέ το με `docker stop thesis-mysql` για να ελευθερωθεί η θύρα 3306. Μην διαγράψεις το container ή το volume του. Το νέο setup χρησιμοποιεί ξεχωριστό container και volume, χωρίς αυτόματη μεταφορά των παλιών δεδομένων.
+2. Δημιούργησε δύο ισχυρούς διαφορετικούς κωδικούς (π.χ. με `openssl rand -hex 24`), φύλαξέ τους σε password manager και εισήγαγέ τους όταν σου ζητηθούν. Χρησιμοποίησε τους ίδιους κωδικούς σε επόμενες εκκινήσεις του ίδιου volume.
+
+```bash
 source scripts/cloud-env.sh
+read -rs -p 'MySQL root password: ' MYSQL_ROOT_PASSWORD; echo
+read -rs -p 'MySQL app password: ' MYSQL_PASSWORD; echo
+export MYSQL_ROOT_PASSWORD MYSQL_PASSWORD
 bash scripts/start-db.sh
+export ConnectionStrings__Quiz="Server=127.0.0.1;Port=3306;Database=thesis;User=thesis_app;Password=$MYSQL_PASSWORD"
+unset MYSQL_ROOT_PASSWORD MYSQL_PASSWORD
 dotnet run --project backend --no-launch-profile --urls http://localhost:5080
 ```
 
-Σε δεύτερο shell, κάνε πάλι source το `scripts/cloud-env.sh` και τρέξε το frontend. Η cloud database είναι development-only, στη θύρα 3306. Οι διεργασίες πρέπει να επανεκκινούν μετά από restoration.
+Οι παραπάνω εντολές υποθέτουν Bash και κωδικούς σε δεκαεξαδική μορφή. Το script απαιτεί credentials και ελέγχει ότι ο χρήστης της εφαρμογής συνδέεται στη βάση. Η MySQL παραμένει προσβάσιμη μόνο από το localhost. Η ρύθμιση είναι development-only· οι μεταβλητές Docker μπορούν να διαβαστούν από διαχειριστές του Docker. Για υπάρχοντα δεδομένα απαιτείται ξεχωριστό backup και migration. Στο Mac με native MySQL και θύρα 3307 δεν χρειάζεται αλλαγή.
+
+Σε δεύτερο shell, κάνε πάλι source το `scripts/cloud-env.sh` και τρέξε το frontend.
 
 ## Έλεγχοι
 
@@ -151,7 +162,7 @@ flowchart LR
 
 ## Τρέχον εύρος και επόμενη εξέλιξη
 
-Η εφαρμογή έχει πλήρη τοπική ροή δημιουργίας και live παιχνιδιού. Η βιβλιοθήκη είναι κοινόχρηστη, τα quiz δεν είναι ιδιωτικά. Δεν υπάρχουν ακόμη λογαριασμοί, πολυδιακομιστική υποδομή, εικόνες στις ερωτήσεις, εισαγωγή αρχείων ή production deployment. Η επανασύνδεση προϋποθέτει ότι ο ίδιος server παραμένει ενεργός και το ίδιο tab διατηρεί το token.
+Η εφαρμογή έχει πλήρη τοπική ροή δημιουργίας και live παιχνιδιού. Η βιβλιοθήκη είναι κοινόχρηστη, τα quiz δεν είναι ιδιωτικά και το endpoint λεπτομερειών επιστρέφει τις σωστές απαντήσεις ώστε να υποστηρίζεται η αντιγραφή. Δεν προσφέρεται προστασία από προεπισκόπηση απαντήσεων μέσω της βιβλιοθήκης. Δεν υπάρχει rate limiting. Μην εκθέτεις την εφαρμογή δημόσια χωρίς επιπλέον έλεγχο και αλλαγές. Δεν υπάρχουν ακόμη λογαριασμοί, πολυδιακομιστική υποδομή, εικόνες στις ερωτήσεις, εισαγωγή αρχείων ή production deployment. Η επανασύνδεση προϋποθέτει ότι ο ίδιος server παραμένει ενεργός και το ίδιο tab διατηρεί το token.
 
 Για επόμενο στάδιο της πτυχιακής: authentication και ownership ανά χρήστη, EF migrations, προσωπικά reports, προσβάσιμη ανάπτυξη μέσω HTTPS, Redis/backplane για πολλαπλούς servers και δοκιμές φόρτου.
 
