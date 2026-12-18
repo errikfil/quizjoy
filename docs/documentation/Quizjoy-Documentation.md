@@ -13,6 +13,8 @@ lang: el
 
 Αυτή η τεκμηρίωση περιγράφει τον κώδικα του repository `errikfil/thesis`, με σημείο αναφοράς το commit `fd5fe90`. Εξηγεί την υλοποίηση που υπάρχει, όχι ένα υποθετικό τελικό σύστημα. Όταν μια λειτουργία είναι μελλοντική, χαρακτηρίζεται ρητά ως τέτοια. Η έκδοση του PDF δεν αποτελεί νέα έκδοση της εφαρμογής.
 
+> Σημείωση συντήρησης: το κείμενο περιγράφει ιστορική έκδοση. Για τις ισχύουσες ρυθμίσεις σύνδεσης MySQL και Docker, ακολούθησε το τρέχον κεντρικό README. Το passwordless cloud setup έχει αντικατασταθεί.
+
 Ο όρος «σελίδα» σημαίνει οθόνη της React εφαρμογής. Δεν υπάρχει ξεχωριστό HTML αρχείο για κάθε σελίδα. Οι οθόνες επιλέγονται από το `App.tsx`, με βάση το hash της διεύθυνσης και την κατάσταση του παιχνιδιού.
 
 ## Πώς να το χρησιμοποιήσεις
@@ -671,7 +673,7 @@ earned = 500 + round(500 × remaining)
 ## Σύνδεση backend
 
 ```bash
-cd "/Users/errikfilias/Desktop/πτυχιακή/thesis-main"
+cd /path/to/quizjoy
 export ConnectionStrings__Quiz='Server=127.0.0.1;Port=3307;Database=thesis;User=thesis_app;Password=YOUR_APP_PASSWORD'
 dotnet restore backend
 dotnet run --project backend --no-launch-profile --urls http://localhost:5080
@@ -684,7 +686,7 @@ dotnet run --project backend --no-launch-profile --urls http://localhost:5080
 ## Frontend και κινητό
 
 ```bash
-cd "/Users/errikfilias/Desktop/πτυχιακή/thesis-main/frontend"
+cd /path/to/quizjoy/frontend
 npm ci
 npm run dev -- --host 0.0.0.0
 ```
