@@ -1,4 +1,3 @@
-/* Quizjoy: original learning-through-play visual identity. */
 .container {
   width: auto;
   max-width: 1200px;
@@ -2959,7 +2958,7 @@
   }
 }
 
-/* Prevent fixed illustration widths from enlarging the mobile grid. */
+/* stop the illustration from stretching the mobile layout */
 .hero > * {
   min-width: 0;
 }
@@ -2972,7 +2971,7 @@
   }
 }
 
-/* Keep yellow answers readable without relying on color alone. */
+/* better contrast on yellow answers */
 .art-answers > .answer-color-2,
 .game-answer.answer-color-2,
 .editor-option.answer-color-2 {

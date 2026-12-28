@@ -155,7 +155,7 @@ try {
     "round two",
   );
   assert.equal(resumed.state().me.answered, false);
-  await assert.rejects(() => resumed.c.invoke("Answer", pin, 1, 0)); // delayed previous-round answer
+  await assert.rejects(() => resumed.c.invoke("Answer", pin, 1, 0)); // late answer from the last round
   await resumed.c.invoke("Answer", pin, 2, 1);
   await bob.c.invoke("Answer", pin, 2, 1);
   await waitFor(() => host.state()?.phase === "results", "second results");
