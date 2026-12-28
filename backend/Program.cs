@@ -17,7 +17,7 @@ using (var scope = app.Services.CreateScope())
 {
     var db = scope.ServiceProvider.GetRequiredService<QuizDb>();
     await db.Database.EnsureCreatedAsync();
-    // Additive bootstrap for the original demo's database: preserve all existing Results.
+    // create missing tables without touching old results
     await db.Database.ExecuteSqlRawAsync("""
         CREATE TABLE IF NOT EXISTS `Quizzes` (
             `Id` varchar(36) NOT NULL,

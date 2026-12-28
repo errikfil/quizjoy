@@ -64,7 +64,7 @@ public class GameStore(IHubContext<QuizHub> hub, IServiceScopeFactory scopes)
             me = me is null ? null : new { me.Name, score = g.Phase == "question" ? me.Score - me.Earned : me.Score, answered = me.Answer.HasValue, selected = me.Answer, earned = reveal ? (int?)me.Earned : null }
         };
     }
-    // Call while holding the game's gate; all clients receive the same ordered phase changes.
+    // keep the game lock held so updates arrive in order
     public async Task Broadcast(string pin, Game g)
     {
         g.Updated = DateTimeOffset.UtcNow;

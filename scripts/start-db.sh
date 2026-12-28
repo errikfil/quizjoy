@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# Local development only. Credentials must come from the caller's environment.
+# local dev only, read passwords from the environment
 : "${MYSQL_ROOT_PASSWORD:?Set MYSQL_ROOT_PASSWORD before starting MySQL}"
 : "${MYSQL_PASSWORD:?Set MYSQL_PASSWORD before starting MySQL}"
 if [[ "${MYSQL_ROOT_PASSWORD}" == "${MYSQL_PASSWORD}" ]]; then
@@ -10,7 +10,7 @@ if [[ "${MYSQL_ROOT_PASSWORD}" == "${MYSQL_PASSWORD}" ]]; then
 fi
 export MYSQL_ROOT_PASSWORD MYSQL_PASSWORD
 
-# Use a new container and volume so the previous passwordless database is preserved.
+# use a new volume and container to keep the old db intact
 container=thesis-mysql-secure
 volume=thesis-mysql-secure-data
 
@@ -23,7 +23,7 @@ else
     -p 127.0.0.1:3306:3306 -v "$volume:/var/lib/mysql" mysql:8.4 >/dev/null
 fi
 
-# Check real authenticated database access, not just whether the process responds.
+# wait until the app user can actually query the db
 for attempt in {1..60}; do
   if MYSQL_PWD="$MYSQL_PASSWORD" docker exec -e MYSQL_PWD "$container" \
     mysql --protocol=TCP -h 127.0.0.1 -u thesis_app -D thesis -N -e 'SELECT 1' >/dev/null 2>&1; then

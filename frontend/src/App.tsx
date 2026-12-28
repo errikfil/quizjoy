@@ -120,7 +120,7 @@ export default function App() {
       intentional.current = true;
       void connection.current?.stop();
     };
-  }, [connect]); // restore only when this mounted connection changes
+  }, [connect]); // restore when the connection changes
   async function action(fn: () => Promise<void>) {
     setBusy(true);
     setError("");

@@ -1,4 +1,4 @@
-/* Rebuild from the repository root: node docs/documentation/build_pdf.cjs */
+/* run from the repo root: node docs/documentation/build_pdf.cjs */
 const { execFileSync } = require("node:child_process");
 const { resolve } = require("node:path");
 const { createServer } = require("node:http");
