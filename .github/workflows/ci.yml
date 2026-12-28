@@ -32,6 +32,30 @@ jobs:
           npm ci
           npm run build
           npm run lint
+      - name: Audit npm dependencies
+        working-directory: frontend
+        run: npm audit --audit-level=high
+      - name: Audit NuGet dependencies
+        shell: bash
+        run: |
+          dotnet list backend/Quiz.Api.csproj package --vulnerable --include-transitive --format json > /tmp/quizjoy-nuget-audit.json
+          python3 - <<'PY'
+          import json, sys
+          report = json.load(open('/tmp/quizjoy-nuget-audit.json'))
+          findings = []
+          def walk(value):
+              if isinstance(value, dict):
+                  for v in value.get('vulnerabilities', []):
+                      findings.append((value.get('id', 'unknown'), v.get('severity', 'unknown')))
+                  for item in value.values():
+                      walk(item)
+              elif isinstance(value, list):
+                  for item in value:
+                      walk(item)
+          walk(report)
+          print('NuGet audit findings:', findings)
+          sys.exit(any(str(s).lower() in ('high', 'critical') for _, s in findings))
+          PY
       - name: Install Chromium
         working-directory: frontend
         run: npx playwright install --with-deps chromium
