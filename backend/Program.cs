@@ -7,7 +7,10 @@ builder.Services.AddSignalR(options => options.MaximumReceiveMessageSize = 16 * 
 builder.Services.AddCors(o => o.AddDefaultPolicy(p => p.WithOrigins("http://localhost:5173", "http://127.0.0.1:5173").AllowAnyHeader().AllowAnyMethod().AllowCredentials()));
 builder.Services.AddSingleton<GameStore>();
 builder.Services.AddHostedService<GameClock>();
-builder.Services.AddDbContext<QuizDb>(o => o.UseMySql(builder.Configuration.GetConnectionString("Quiz") ?? "Server=127.0.0.1;Database=thesis;User=root", new MySqlServerVersion(new Version(8, 4, 0))));
+var connectionString = builder.Configuration.GetConnectionString("Quiz");
+if (string.IsNullOrWhiteSpace(connectionString))
+    throw new InvalidOperationException("Set ConnectionStrings__Quiz before starting the API. See README.md.");
+builder.Services.AddDbContext<QuizDb>(o => o.UseMySql(connectionString, new MySqlServerVersion(new Version(8, 4, 0))));
 var app = builder.Build();
 app.UseCors();
 using (var scope = app.Services.CreateScope())

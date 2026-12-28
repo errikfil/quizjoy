@@ -1,167 +1,139 @@
-# Quizjoy! — Live Quiz Application
+# Quizjoy
 
-Μια ολοκληρωμένη ροή live quiz για την τάξη, το πανεπιστήμιο και την παρέα. Full-stack project πτυχιακής με πρωτότυπη οπτική ταυτότητα, εμπνευσμένο από τη φιλοσοφία learning-through-play του Kahoot.
+A real-time quiz web application for classrooms, university courses and group activities. I started Quizjoy as part of my Informatics thesis to explore full-stack development, real-time communication and responsive UI design.
 
-![Quizjoy αρχική σελίδα](docs/screenshots/home.png)
+![Quizjoy home page](docs/screenshots/home.png)
 
-## Τι μπορείς να κάνεις
+## Features
 
-- Αρχική σελίδα και responsive οθόνες για desktop και κινητό.
-- Αναζήτηση, κατηγορίες και προεπισκόπηση στη βιβλιοθήκη, με τρία έτοιμα quiz.
-- Δημιουργία quiz με 1–30 ερωτήσεις, τέσσερις επιλογές, μία σωστή απάντηση και χρόνο 5–120 δευτερολέπτων.
-- Αυτόματη διατήρηση πρόχειρου στον browser και αποθήκευση quiz στη MySQL.
-- Επεξεργασία/διαγραφή δικών σου quiz και δημιουργία αντιγράφου άλλου quiz.
-- Live session με εξαψήφιο PIN, σύνδεσμο πρόσκλησης και έως 100 παίκτες.
-- Lobby, πολλαπλοί γύροι, χρονόμετρο server, κατανομή απαντήσεων, κατάταξη και βάθρο.
-- 500–1.000 πόντοι ανά σωστή απάντηση, ανάλογα με την ταχύτητα.
-- Επανασύνδεση μετά από προσωρινή διακοπή ή refresh του ίδιου tab, με διατήρηση σκορ και απάντησης.
-- Αποθήκευση τελικών αποτελεσμάτων στη MySQL.
+- Create and edit quizzes with 1–30 questions, four answer choices and a configurable time limit.
+- Browse a shared quiz library, preview questions and copy existing quizzes.
+- Host live games with a six-digit PIN and join from a desktop or mobile browser.
+- Control question rounds, view live answer counts and close voting from the host screen.
+- Server-side countdown, speed-based scoring, answer distribution and leaderboard.
+- Reconnect to an active game after a page refresh or connection interruption.
+- Store quizzes and final scores in MySQL.
 
-## Στοίβα
+The current interface is in Greek.
 
-| Επίπεδο | Τεχνολογίες |
+## Screenshots
+
+| Quiz editor | Mobile player |
 | --- | --- |
-| Frontend | React 19, TypeScript, Vite, Tailwind CSS 4, CSS, Axios |
-| Real-time | ASP.NET Core SignalR και @microsoft/signalr |
-| Backend | .NET 8 / ASP.NET Core, Entity Framework Core 8 |
-| Database | MySQL 8.4, Pomelo.EntityFrameworkCore.MySql |
-| Validation | TypeScript/build, Oxlint, API/SignalR integration tests, Playwright browser checks |
+| ![Quiz editor](docs/screenshots/studio.png) | ![Mobile question screen](docs/screenshots/player-mobile.png) |
 
-## Εκκίνηση στο Mac
+## Tech stack
 
-Απαιτούνται .NET SDK **8.0.419 ή νεότερο της σειράς 8.0.4xx**, Node **24 LTS** και MySQL **8.4**. Για Intel Mac κατέβασε το .NET SDK macOS **x64**. Το SDK 10 μπορεί να παραμείνει εγκατεστημένο δίπλα στο 8. Το project επιλέγει την έκδοση μέσω `global.json`.
+| Layer | Technologies |
+| --- | --- |
+| Frontend | React, TypeScript, Vite, Tailwind CSS, Axios |
+| Backend | C#, ASP.NET Core (.NET 8), Entity Framework Core |
+| Real-time communication | SignalR |
+| Database | MySQL 8.4, Pomelo EF Core provider |
+| Testing | Oxlint, API/SignalR integration tests, Playwright |
 
-### 1. Βάση
+## Architecture
 
-Αν έχεις ήδη ρυθμίσει τη MySQL της πτυχιακής στη θύρα **3307**, κράτησέ την και χρησιμοποίησε τον ίδιο χρήστη `thesis_app`, την ίδια βάση και τον ίδιο κωδικό. Δεν χρειάζεται νέα αρχικοποίηση ή διαγραφή δεδομένων.
-
-Για να ξεκινήσεις τη συγκεκριμένη εγκατάσταση που δημιουργήθηκε στον φάκελο `~/thesis-mysql-data`:
-
-```sh
-/usr/local/opt/mysql@8.4/bin/mysqld \
-  --no-defaults \
-  --basedir=/usr/local/opt/mysql@8.4 \
-  --datadir="$HOME/thesis-mysql-data" \
-  --port=3307 \
-  --bind-address=127.0.0.1 \
-  --socket="$HOME/thesis-mysql-data/mysql.sock" \
-  --pid-file="$HOME/thesis-mysql-data/mysql.pid" \
-  --mysqlx=OFF
+```mermaid
+flowchart LR
+    H[Host browser] -->|REST| API[ASP.NET Core API]
+    H <-->|SignalR| Hub[QuizHub]
+    P[Player browser] <-->|SignalR| Hub
+    Hub --> Game[GameStore / GameClock]
+    API --> EF[EF Core]
+    Game --> EF
+    EF --> DB[(MySQL)]
 ```
 
-Άφησε αυτό το terminal ανοιχτό. Αν η MySQL λειτουργεί ήδη, μην ξεκινήσεις δεύτερο server.
+The REST API manages quizzes and creates live sessions. SignalR synchronizes the game state across browser clients. The server validates answer submissions, controls deadlines and calculates scores; the client does not decide which answers are accepted. A per-game semaphore serializes state changes. Saved quizzes and final results persist in MySQL; active sessions remain in memory.
 
-Για καινούργια εγκατάσταση με άλλη MySQL, δημιούργησε τη βάση `thesis` και δώσε στον χρήστη της εφαρμογής δικαιώματα σε `thesis.*`. Η θύρα πρέπει να συμφωνεί με το connection string του backend.
+## Run locally
 
-### 2. Backend — δεύτερο terminal
+**Requirements:** .NET SDK 8.0.419 or a later patch in the 8.0.4xx feature band, Node.js 24 and MySQL 8.4 (native or Docker).
 
-```sh
-cd "/Users/errikfilias/Desktop/πτυχιακή/thesis-main"
-export ConnectionStrings__Quiz='Server=127.0.0.1;Port=3307;Database=thesis;User=thesis_app;Password=YOUR_APP_PASSWORD'
+Clone the repository after obtaining access:
+
+```bash
+git clone https://github.com/errikfil/quizjoy.git
+cd quizjoy
+```
+
+### 1. Database
+
+Use a running MySQL server. Create a database named `thesis` and a dedicated application user with privileges on that database, not a root account. For example, from a MySQL administrative session:
+
+```sql
+CREATE DATABASE IF NOT EXISTS thesis CHARACTER SET utf8mb4;
+CREATE USER 'thesis_app'@'localhost' IDENTIFIED BY 'REPLACE_WITH_STRONG_PASSWORD';
+GRANT ALL PRIVILEGES ON thesis.* TO 'thesis_app'@'localhost';
+```
+
+Replace the placeholder with your own strong password; use your existing application account instead if already configured. MySQL should be reachable at `127.0.0.1:3306` (adjust the port if your setup differs). The API creates the required tables on startup.
+
+Alternatively, use the development-only Docker script from the repository root in Bash:
+
+```bash
+read -rs -p 'MySQL root password: ' MYSQL_ROOT_PASSWORD; echo
+read -rs -p 'MySQL app password: ' MYSQL_PASSWORD; echo
+export MYSQL_ROOT_PASSWORD MYSQL_PASSWORD
+bash scripts/start-db.sh
+unset MYSQL_ROOT_PASSWORD MYSQL_PASSWORD
+```
+
+Use distinct strong passwords and retain them securely for later starts of the same volume. The script uses a new container and volume and binds MySQL to localhost. If an old `thesis-mysql` container already uses port 3306, stop it first; do not delete its volume. Existing data is not automatically migrated. Docker administrators can read container environment variables.
+
+### 2. Backend
+
+From the repository root in Bash:
+
+```bash
+read -rs -p 'MySQL app password: ' DB_PASSWORD; echo
+export ConnectionStrings__Quiz="Server=127.0.0.1;Port=3306;Database=thesis;User=thesis_app;Password=$DB_PASSWORD"
+unset DB_PASSWORD
 dotnet restore backend
 dotnet run --project backend --no-launch-profile --urls http://localhost:5080
 ```
 
-Αντικατάστησε `YOUR_APP_PASSWORD` με τον πραγματικό κωδικό του `thesis_app`. Μην γράφεις credentials σε αρχεία του repository. Το connection string χρειάζεται ξανά σε κάθε νέο shell, αν δεν έχει οριστεί με άλλον ασφαλή τρόπο.
+The example assumes a password containing no connection-string delimiters (e.g. a randomly generated hexadecimal password). Adjust the connection string to your database configuration. Never commit credentials. For an existing native MySQL installation on port 3307, keep that port and the existing app account.
 
-Ο backend προσθέτει αυτόματα τον πίνακα `Quizzes`. Τα αποτελέσματα του προηγούμενου demo στον πίνακα `Results` διατηρούνται. Για μελλοντικές αλλαγές schema πέρα από αυτό το αρχικό additive bootstrap, χρησιμοποίησε EF migrations.
+### 3. Frontend
 
-### 3. Frontend — τρίτο terminal
+Open a second terminal from the repository root:
 
-```sh
-cd "/Users/errikfilias/Desktop/πτυχιακή/thesis-main/frontend"
+```bash
+cd frontend
 npm ci
 npm run dev -- --host 127.0.0.1
 ```
 
-Άνοιξε **http://localhost:5173**. Το API λειτουργεί στη θύρα 5080 και οι κλήσεις HTTP/WebSocket περνούν από το proxy του Vite.
+Open [http://localhost:5173](http://localhost:5173). To try a game, create or select a quiz, host it, open another browser tab, enter the PIN and join as a player. Starting a question on the host screen enables voting on the player screen.
 
-### 4. Πρώτο παιχνίδι
+For testing on another device on a trusted local network, bind Vite to `0.0.0.0` and open the computer's LAN address on that device. Keep the database bound to localhost. This is not a public deployment.
 
-1. Άνοιξε «Ανακάλυψε» και επίλεξε «Παίξε live», ή δημιούργησε ένα quiz στο «Δημιούργησε».
-2. Άνοιξε δεύτερο tab στο frontend, επίλεξε «Μπες με PIN» και δώσε PIN και όνομα.
-3. Από τον host, πάτησε «Ξεκίνα το παιχνίδι».
-4. Οι παίκτες απαντούν. Η ερώτηση κλείνει όταν απαντήσουν όλοι οι συνδεδεμένοι παίκτες ή λήξει ο χρόνος. Ο host μπορεί επίσης να εμφανίσει αποτελέσματα νωρίτερα.
-5. Ο host προχωρά στην επόμενη ερώτηση. Μετά την τελευταία, επίλεξε «Δες το βάθρο» για αποθήκευση αποτελεσμάτων.
-6. Ο host μπορεί να ολοκληρώσει νωρίτερα ένα ενεργό παιχνίδι από την επιλογή «Ολοκλήρωση».
+## Tests
 
-Η λειτουργία σε κινητό ελέγχθηκε σε browser emulation. Για συμμετοχή από άλλο φυσικό μηχάνημα χρειάζεται κοινή προσβάσιμη διεύθυνση/deployment· ένας σύνδεσμος `localhost` αφορά μόνο το μηχάνημα που τον ανοίγει. Το clipboard λειτουργεί σε localhost ή HTTPS.
-
-## Cloud environment
-
-Χρησιμοποίησε το υπάρχον checkout `/workspace/thesis` χωρίς νέο Git worktree. Σε κάθε shell:
-
-```sh
-cd /workspace/thesis
-source scripts/cloud-env.sh
-bash scripts/start-db.sh
-dotnet run --project backend --no-launch-profile --urls http://localhost:5080
-```
-
-Σε δεύτερο shell, κάνε πάλι source το `scripts/cloud-env.sh` και τρέξε το frontend. Η cloud database είναι development-only, στη θύρα 3306. Οι διεργασίες πρέπει να επανεκκινούν μετά από restoration.
-
-## Έλεγχοι
-
-```sh
+```bash
 dotnet build backend
 cd frontend
 npm run build
 npm run lint
 npm run test:smoke
-```
 
-Το `test:smoke` χρειάζεται backend και MySQL ενεργά. Ελέγχει πραγματικές κλήσεις API και SignalR: validation, δικαιώματα επεξεργασίας και host, μοναδικά ονόματα, πολλαπλές ερωτήσεις, κρυφή σωστή απάντηση κατά τη διάρκεια του γύρου, απόρριψη διπλών/καθυστερημένων απαντήσεων, resume, timeout και τελική αποθήκευση. Δημιουργεί προσωρινό quiz και το διαγράφει μετά τον έλεγχο. Οι ολοκληρωμένες δοκιμαστικές συμμετοχές αποθηκεύονται στον `Results`.
-
-Browser checks, με backend και frontend ενεργά:
-
-```sh
-cd frontend
+# With the frontend and backend already running:
 npx playwright install chromium
 npm run test:browser
 ```
 
-Αν υπάρχει ήδη Chromium, μπορείς να ορίσεις `BROWSER_EXECUTABLE` στη διαδρομή του αντί για download. Ο έλεγχος καλύπτει desktop/mobile viewport, αναζήτηση, προεπισκόπηση, editor, host/player, refresh/resume, timer, βάθρο και διαγραφή quiz. Αποθηκεύει screenshots στον αγνοημένο φάκελο `frontend/test-results/`.
+The smoke test requires MySQL and the running API. It covers API validation, ownership checks, host permissions, scoring, duplicate/late answers, reconnects and timeout. Browser tests cover the editor and desktop/mobile game flow. Test sessions may leave final score records; use a development database.
 
-Έλεγχος σύνδεσης:
+See [validation notes](docs/VALIDATION.md) for the recorded test results from the original application version. Those tests have not yet been rerun on the security-hardening branch.
 
-```sh
-curl http://localhost:5080/api/health
-```
+## Project scope
 
-Αναμενόμενο: `{"database":true}`.
+Quizjoy is an academic project designed for local development, not a production-ready public service. The shared library exposes quiz answers through its detail endpoint to support copying. Host and owner permissions use temporary tokens rather than full user accounts. There is no request rate limiting or distributed session storage. Restarting the backend clears active games.
 
-## Αρχιτεκτονική
+Future improvements include account-based ownership, protected question sets, rate limiting, EF Core migrations, deployment over HTTPS and load testing.
 
-```mermaid
-flowchart LR
-    H[Host browser] -->|REST: quiz και session| API[ASP.NET Core API]
-    P[Player browser] <-->|SignalR: ερωτήσεις και απαντήσεις| HUB[QuizHub]
-    H <-->|SignalR: έλεγχος γύρων| HUB
-    HUB --> GAME[GameStore και server clock]
-    API --> EF[EF Core / Pomelo]
-    GAME -->|τελικά αποτελέσματα| EF
-    EF --> DB[(MySQL)]
-```
+## Documentation
 
-- **Quizzes / Results:** αποθηκεύονται στη MySQL.
-- **Ενεργά παιχνίδια:** στη μνήμη του server, προστατευμένα ανά session με semaphore. Έχουν διάρκεια ζωής έως 6 ώρες αδράνειας και χάνονται όταν επανεκκινήσει το backend.
-- **Σκορ / χρονόμετρο / σωστές απαντήσεις:** υπολογίζονται και ελέγχονται στον server.
-- **Δικαιώματα host:** προσωρινό τυχαίο token ανά παιχνίδι, που κρατάει το tab στο `sessionStorage`.
-- **Επεξεργασία quiz:** owner token στο `localStorage` του browser δημιουργίας. Άλλος browser μπορεί να παίξει ή να αντιγράψει το quiz, αλλά όχι να το τροποποιήσει. Η διαγραφή browser storage αφαιρεί αυτή την πρόσβαση· δεν υπάρχει ακόμη ανάκτηση μέσω λογαριασμού.
-
-## Τρέχον εύρος και επόμενη εξέλιξη
-
-Η εφαρμογή έχει πλήρη τοπική ροή δημιουργίας και live παιχνιδιού. Η βιβλιοθήκη είναι κοινόχρηστη, τα quiz δεν είναι ιδιωτικά. Δεν υπάρχουν ακόμη λογαριασμοί, πολυδιακομιστική υποδομή, εικόνες στις ερωτήσεις, εισαγωγή αρχείων ή production deployment. Η επανασύνδεση προϋποθέτει ότι ο ίδιος server παραμένει ενεργός και το ίδιο tab διατηρεί το token.
-
-Για επόμενο στάδιο της πτυχιακής: authentication και ownership ανά χρήστη, EF migrations, προσωπικά reports, προσβάσιμη ανάπτυξη μέσω HTTPS, Redis/backplane για πολλαπλούς servers και δοκιμές φόρτου.
-
-## Αναλυτική τεχνική τεκμηρίωση
-
-Η ελληνική τεκμηρίωση περιλαμβάνει 44 σελίδες, 18 κεφάλαια και 81 υποενότητες: backend, πραγματικό MySQL schema, SignalR, frontend, αρχεία ανά οθόνη, εγκατάσταση, troubleshooting και tests.
-
-- [Άνοιγμα PDF](docs/documentation/Quizjoy-Documentation.pdf)
-- [Επεξεργάσιμο DOCX για Apple Pages](docs/documentation/Quizjoy-Documentation.docx)
-- [Επεξεργάσιμο κείμενο](docs/documentation/Quizjoy-Documentation.md)
-- [Οδηγίες αναδημιουργίας](docs/documentation/README.md)
-
-Το PDF τεκμηριώνει την application έκδοση `fd5fe90` και διαχωρίζει τις υλοποιημένες λειτουργίες από τα επόμενα βήματα.
+The [technical documentation](docs/documentation/Quizjoy-Documentation.md) (Greek) describes the original application architecture and implementation in more detail. Use this README for the current database setup.
