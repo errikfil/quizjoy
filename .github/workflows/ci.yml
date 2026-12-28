@@ -1,0 +1,65 @@
+name: Build and test
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  integration:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.4xx
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - name: Build backend
+        run: dotnet build backend
+      - name: Build and lint frontend
+        working-directory: frontend
+        run: |
+          npm ci
+          npm run build
+          npm run lint
+      - name: Install Chromium
+        working-directory: frontend
+        run: npx playwright install --with-deps chromium
+      - name: Test with an isolated MySQL database
+        shell: bash
+        run: |
+          set -euo pipefail
+          export MYSQL_ROOT_PASSWORD="$(openssl rand -hex 24)"
+          export MYSQL_PASSWORD="$(openssl rand -hex 24)"
+          echo "::add-mask::$MYSQL_ROOT_PASSWORD"
+          echo "::add-mask::$MYSQL_PASSWORD"
+          bash scripts/start-db.sh
+          export ConnectionStrings__Quiz="Server=127.0.0.1;Port=3306;Database=thesis;User=thesis_app;Password=$MYSQL_PASSWORD"
+          unset MYSQL_ROOT_PASSWORD MYSQL_PASSWORD
+
+          dotnet run --project backend --no-build --no-launch-profile --urls http://localhost:5080 > /tmp/quizjoy-api.log 2>&1 &
+          api_pid=$!
+          npm --prefix frontend run dev -- --host 127.0.0.1 --strictPort > /tmp/quizjoy-web.log 2>&1 &
+          web_pid=$!
+          trap 'kill "$api_pid" "$web_pid" 2>/dev/null || true' EXIT
+
+          for attempt in {1..60}; do
+            if curl -fsS http://localhost:5080/api/health | grep -q '"database":true' && curl -fsS http://localhost:5173/ >/dev/null; then
+              break
+            fi
+            sleep 1
+          done
+          curl -fsS http://localhost:5080/api/health | grep -q '"database":true'
+          curl -fsS http://localhost:5173/ >/dev/null
+          npm --prefix frontend run test:smoke
+          npm --prefix frontend run test:browser
